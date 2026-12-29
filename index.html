@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Pug playbook</title>
-<meta name="claude:search" content="A Counter-Strike 2 library of plays that top riflers repeat in FACEIT pugs, laid out like a grenade lineup site. Pick a map and a side, then watch each play from the player's own view, starting at the right round. Dark, minimal grid of cards with a small route drawing on each.">
+<meta name="claude:search" content="A Counter-Strike 2 library of plays that top riflers repeat in FACEIT pugs, laid out like a grenade lineup site. Pick a map and a side, then watch each play from the player's own view, starting at the right round. Minimal grid of cards with a small route drawing or video picture on each.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap">
 <style>
@@ -18,7 +18,7 @@ header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:20px 
 .f{display:flex;flex-wrap:wrap;gap:4px}
 #lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:32px 24px;padding:8px max(16px,3vw) 56px}
 .v{position:relative;display:block;aspect-ratio:16/9;background:#17191d;border-radius:8px;overflow:hidden}
-.v svg,.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v svg,.v iframe,.v img{object-fit:cover;position:absolute;inset:0;width:100%;height:100%;border:0}
 .v i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .15s}.v:hover i{transform:scale(1.08)}
 .v i::after{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#17191d;margin-left:5px}
 .m{display:flex;justify-content:space-between;align-items:start;gap:12px;padding-top:12px}.m p{color:var(--mute);font-size:15px}.m b{font-weight:600}.T{color:var(--t)}.CT{color:var(--ct)}
@@ -33,7 +33,8 @@ const name=m=>m==='de_dust2'?'Dust2':m[3].toUpperCase()+m.slice(4),S={map:'all',
 // YouTube's player only runs where this page is opened as its own site; inside a frame the play button opens YouTube at the same second instead
 const own=window.top===window.self,watch=(p,e)=>`https://www.youtube.com/watch?v=${encodeURIComponent(p.video)}&t=${+e.t}s`;
 try{Object.assign(S,JSON.parse(localStorage.pb||'{}'))}catch{}
-function pic(p){const m=M[p.map],s=sv('svg',{'aria-hidden':'true',preserveAspectRatio:'xMidYMid slice'});if(!m)return s;
+function pic(p){if(!p.path)return el('img',{src:`https://i.ytimg.com/vi/${encodeURIComponent(p.video)}/hqdefault.jpg`,alt:'',loading:'lazy'});
+ const m=M[p.map],s=sv('svg',{'aria-hidden':'true',preserveAspectRatio:'xMidYMid slice'});if(!m)return s;
  const q=p.path.map(a=>[(a[0]-m.x0)*m.sc,(m.y1-a[1])*m.sc]),X=q.map(a=>a[0]),Y=q.map(a=>a[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=Math.max((x1-x0)*1.5,(y1-y0)*1.45*16/9,420),h=w*9/16,u=w/400;
  s.setAttribute('viewBox',[(x0+x1-w)/2,(y0+y1-h)/2,w,h].join(' '));
  s.append(sv('image',{href:`maps/${p.map}.png`,width:m.w,height:m.h,opacity:.2}),sv('polyline',{points:q.map(a=>a.map(n=>n.toFixed(1)).join()).join(' '),fill:'none',stroke:p.side==='T'?'#f0b13c':'#7db0ff','stroke-width':4*u,'stroke-linecap':'round','stroke-linejoin':'round'}),sv('circle',{cx:q.at(-1)[0],cy:q.at(-1)[1],r:7*u,fill:p.side==='T'?'#f0b13c':'#7db0ff'}));return s}
