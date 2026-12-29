@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Pug playbook</title>
+<meta name="claude:search" content="A Counter-Strike 2 library of plays that top riflers repeat in FACEIT pugs, laid out like a grenade lineup site. Pick a map and a side, then watch each play from the player's own view, starting at the right round. Dark, minimal grid of cards with a small route drawing on each.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#141518,#f1f1ef);--mute:light-dark(#62656c,#9a9da4);--line:light-dark(#dcdde0,#2c2e33);--t:light-dark(#a86a00,#f0b13c);--ct:light-dark(#1f62c9,#7db0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 Archivo,system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:var(--mute);background:none;border:0;min-height:44px;padding:0 12px;cursor:pointer;border-radius:6px}
+button:hover{color:var(--ink)}button[aria-pressed=true]{color:var(--ink);font-weight:600;box-shadow:inset 0 0 0 1.5px var(--ink)}
+:focus-visible{outline:3px solid var(--ct);outline-offset:2px}
+h1{font-size:22px;font-weight:600;margin:0}h2{font-size:18px;font-weight:600;margin:0;line-height:1.25}p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 28px;padding:20px max(16px,3vw)}
+.f{display:flex;flex-wrap:wrap;gap:4px}
+#lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,400px),1fr));gap:32px 24px;padding:8px max(16px,3vw) 56px}
+.v{position:relative;display:block;aspect-ratio:16/9;background:#17191d;border-radius:8px;overflow:hidden}
+.v svg,.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.v i{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;background:#fff;display:grid;place-items:center;transition:transform .15s}.v:hover i{transform:scale(1.08)}
+.v i::after{content:"";border:solid transparent;border-width:11px 0 11px 18px;border-left-color:#17191d;margin-left:5px}
+.m{display:flex;justify-content:space-between;align-items:start;gap:12px;padding-top:12px}.m p{color:var(--mute);font-size:15px}.m b{font-weight:600}.T{color:var(--t)}.CT{color:var(--ct)}
+.ex{display:flex;flex-wrap:wrap;justify-content:end;flex:none;max-width:55%}.ex button{min-width:44px;padding:0;font-variant-numeric:tabular-nums}
+</style></head><body>
+<header><h1>Pug playbook</h1><div class="f" id="maps" role="group" aria-label="Map"></div><div class="f" id="sides" role="group" aria-label="Side"></div></header>
+<main id="lib"></main>
+<script>
+{
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e},NS='http://www.w3.org/2000/svg',sv=(t,a,...k)=>{const e=document.createElementNS(NS,t);for(const i in a)e.setAttribute(i,a[i]);e.append(...k);return e};
+const name=m=>m==='de_dust2'?'Dust2':m[3].toUpperCase()+m.slice(4),S={map:'all',side:'all'};let P=[],M={};
+// YouTube's player only runs where this page is opened as its own site; inside a frame the play button opens YouTube at the same second instead
+const own=window.top===window.self,watch=(p,e)=>`https://www.youtube.com/watch?v=${encodeURIComponent(p.video)}&t=${+e.t}s`;
+try{Object.assign(S,JSON.parse(localStorage.pb||'{}'))}catch{}
+function pic(p){const m=M[p.map],s=sv('svg',{'aria-hidden':'true',preserveAspectRatio:'xMidYMid slice'});if(!m)return s;
+ const q=p.path.map(a=>[(a[0]-m.x0)*m.sc,(m.y1-a[1])*m.sc]),X=q.map(a=>a[0]),Y=q.map(a=>a[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),w=Math.max((x1-x0)*1.5,(y1-y0)*1.45*16/9,420),h=w*9/16,u=w/400;
+ s.setAttribute('viewBox',[(x0+x1-w)/2,(y0+y1-h)/2,w,h].join(' '));
+ s.append(sv('image',{href:`maps/${p.map}.png`,width:m.w,height:m.h,opacity:.2}),sv('polyline',{points:q.map(a=>a.map(n=>n.toFixed(1)).join()).join(' '),fill:'none',stroke:p.side==='T'?'#f0b13c':'#7db0ff','stroke-width':4*u,'stroke-linecap':'round','stroke-linejoin':'round'}),sv('circle',{cx:q.at(-1)[0],cy:q.at(-1)[1],r:7*u,fill:p.side==='T'?'#f0b13c':'#7db0ff'}));return s}
+function card(p){let n=0;const v=el('a',{className:'v',target:'_blank',rel:'noopener'},pic(p),el('i')),ex=el('div',{className:'ex',role:'group',ariaLabel:'Examples'});
+ const play=()=>{const e=p.ex[n],f=el('iframe',{allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowFullscreen:true,referrerPolicy:'strict-origin-when-cross-origin',title:p.title+', '+p.player});f.src=`https://www.youtube.com/embed/${encodeURIComponent(p.video)}?start=${+e.t}&end=${+e.end}&autoplay=1&rel=0&playsinline=1`;v.replaceChildren(f);v.removeAttribute('href')};
+ const pick=i=>{n=i;[...ex.children].forEach((b,j)=>b.setAttribute('aria-pressed',j===n));if(v.querySelector('iframe'))play();else{v.href=watch(p,p.ex[n]);v.setAttribute('aria-label',`Play ${p.title}, example ${n+1}`)}};
+ p.ex.forEach((e,i)=>{const b=el('button',{textContent:i+1,title:'Round '+e.r,ariaLabel:'Example '+(i+1)});b.onclick=()=>pick(i);ex.append(b)});
+ v.onclick=e=>{if(own&&!v.querySelector('iframe')){e.preventDefault();play()}};pick(0);
+ return el('article',{},v,el('div',{className:'m'},el('div',{},el('h2',{textContent:p.title}),el('p',{},el('b',{className:p.side==='T'?'T':'CT',textContent:p.side}),` ${name(p.map)}, ${p.player}`)),ex))}
+function draw(){const ms=[...new Set(P.map(p=>p.map))].sort();if(S.map!=='all'&&!ms.includes(S.map))S.map='all';
+ const row=(id,k,o)=>$(id).replaceChildren(...o.map(([v,t])=>{const b=el('button',{textContent:t});b.setAttribute('aria-pressed',S[k]===v);b.onclick=()=>{S[k]=v;try{localStorage.pb=JSON.stringify(S)}catch{}draw()};return b}));
+ row('maps','map',[['all','All maps'],...ms.map(m=>[m,name(m)])]);row('sides','side',[['all','Both sides'],['T','T'],['CT','CT']]);
+ const L=P.filter(p=>(S.map==='all'||p.map===S.map)&&(S.side==='all'||p.side===S.side)).sort((a,b)=>b.early-a.early||b.ex.length-a.ex.length);
+ $('lib').replaceChildren(...(L.length?L.map(card):[el('p',{textContent:'No plays here yet.'})]))}
+const get=f=>fetch(f).then(r=>r.json());
+Promise.all([get('data/plays.json'),get('data/maps.json')]).then(([p,m])=>{P=p;M=m;draw()},()=>$('lib').append(el('p',{textContent:'The plays did not load. Reload the page.'})));
+}
+</script></body></html>
