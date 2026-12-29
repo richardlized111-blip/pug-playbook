@@ -59,6 +59,6 @@ for v in V:
             x=W[str(r)]; f=x['fight']; room=(R[r]-R[r-1]) if r<len(R) else 999; live=max(0,min(x['live'],20,room-(f if f is not None else 10)-1)); t=int(R[r-1]+max(0,live-2)); ex.append(dict(r=r,t=t,end=int(R[r-1]+live+(f+6 if f is not None and f<=35 else 25))))
         early=sum(W[str(r)]['fight'] is not None and W[str(r)]['fight']<=35 for r in rs)/len(rs)
         name=k if k[1:2]==' ' or k[:2]=='T ' else k[0].lower()+k[1:]
-        P.append(dict(id=f"{v['id']}-{side}-{rs[0]}",map=v['map'],side=side,title=('Push ' if side=='CT' and k in FWD else 'Take ')+name,player=v['who'][0],video=v['id'],early=round(early,2),seen=len(W),ex=ex)); n+=1; print('PLAY',v['who'],v['map'],side,P[-1]['title'],'rounds',rs)
+        P.append(dict(id=f"{v['id']}-{side}-{rs[0]}",map=v['map'],side=side,title=('Push ' if side=='CT' and k in FWD else 'Hold ' if side=='CT' and k.endswith('site') else 'Take ')+name,player=v['who'][0],video=v['id'],early=round(early,2),seen=len(W),ex=ex)); n+=1; print('PLAY',v['who'],v['map'],side,P[-1]['title'],'rounds',rs)
     have.add(v['id'])
 open(sys.argv[4],'w').write('[\n'+',\n'.join(json.dumps(p,separators=(',',':')) for p in P)+'\n]'); print('ADDED',n,'PLAYS NOW',len(P))
